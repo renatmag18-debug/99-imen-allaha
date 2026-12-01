@@ -27,14 +27,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="description" content="Изучайте 99 прекрасных имён Аллаха и проверяйте знания в викторине вместе с друзьями">
+<meta name="description" content="Изучайте 99 прекрасных имён Аллаха и проверяйте знания в викторине">
 <meta name="keywords" content="99 имён Аллаха, асма уль хусна, асма аль хусна, имена Аллаха, изучение ислама, викторина ислам">
 <meta property="og:title" content="99 имён Аллаха — Асма-уль-Хусна">
-<meta property="og:description" content="Изучайте значения и толкования 99 прекрасных имён Аллаха, проходите викторину и приглашайте друзей на live-дуэль.">
+<meta property="og:description" content="Изучайте значения и толкования 99 прекрасных имён Аллаха, проходите викторину.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="99 имён Аллаха — Асма-уль-Хусна">
-<meta name="twitter:description" content="Изучайте значения и толкования 99 прекрасных имён Аллаха, проходите викторину и приглашайте друзей на live-дуэль.">
+<meta name="twitter:description" content="Изучайте значения и толкования 99 прекрасных имён Аллаха, проходите викторину.">
 <link rel="canonical" href="https://99ism.ru/">
 <meta name="robots" content="index, follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2625,6 +2625,15 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
 .tg-card-title{ font-size:16px; font-weight:700; line-height:1.25; }
 .tg-card-handle{ font-size:12px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tg-card-btn{ flex:none; padding:7px 14px; border-radius:999px; background:#fff; color:color-mix(in srgb,var(--gold) 34%,#000); font-size:13px; font-weight:700; }
+
+/* Цветовые темы из приложения. */
+:root[data-skin="pink"] {--bg:#fff7fa;--bg2:#f8eaf0;--panel:#fff;--panel-2:#f9eaf0;--line:#ead3de;--glass:rgba(255,255,255,.82);--gold:#a23f68;--gold-soft:#8c3057;--on-accent:#fff;--ivory:#321923;--ivory-dim:#745760;--jade:#a23f68;--jade-soft:#f5dce7;--accent-rgb:162,63,104;--accent-tint:rgba(162,63,104,.12);--nav-bg:rgba(255,247,250,.92);--nav-border:#ead3de;--wash-a:#f9eaf0;--wash-b:#f8ecf1;--wash-c:#fceff5}
+:root[data-skin="pink"][data-theme="dark"] {--bg:#211319;--bg2:#291920;--panel:#301e26;--panel-2:#3a2630;--line:#55404a;--glass:rgba(58,38,48,.9);--gold:#ffb0cb;--gold-soft:#ffc1d5;--on-accent:#531c36;--ivory:#f6dee7;--ivory-dim:#c8abb7;--jade:#ffb0cb;--jade-soft:#553541;--accent-rgb:255,176,203;--accent-tint:rgba(255,176,203,.14);--nav-bg:rgba(41,25,32,.94);--nav-border:#55404a;--wash-a:#301e26;--wash-b:#291920;--wash-c:#211319}
+:root[data-skin="expressive"] {--bg:#fbf7ff;--bg2:#f2ebfa;--panel:#fff;--panel-2:#f2eafb;--line:#ded2ea;--glass:rgba(255,255,255,.86);--gold:#7250b2;--gold-soft:#633eaa;--on-accent:#fff;--ivory:#251a35;--ivory-dim:#6d607b;--jade:#7250b2;--jade-soft:#e9def7;--accent-rgb:114,80,178;--accent-tint:rgba(114,80,178,.12);--nav-bg:rgba(251,247,255,.94);--nav-border:#ded2ea;--wash-a:#f3ecfb;--wash-b:#f9f3ff;--wash-c:#f1eafa}
+:root[data-skin="expressive"][data-theme="dark"] {--bg:#171121;--bg2:#21182c;--panel:#292138;--panel-2:#352a46;--line:#51445f;--glass:rgba(53,42,70,.92);--gold:#d5b9ff;--gold-soft:#e1caff;--on-accent:#39215c;--ivory:#ece0f5;--ivory-dim:#c5b4ce;--jade:#d5b9ff;--jade-soft:#48365c;--accent-rgb:213,185,255;--accent-tint:rgba(213,185,255,.14);--nav-bg:rgba(33,24,44,.95);--nav-border:#51445f;--wash-a:#292138;--wash-b:#21182c;--wash-c:#171121}
+:root[data-skin="expressive"] {--r-card:28px;--r-sheet:32px;--r-input:20px}
+[data-nav="friends"],.dh-btn[data-nav="chats"],[data-hub="room"],[data-hub="weekly"],#openDuelSetupBtn,#weeklyChallengeCardsRow,#openDhikrRoomBtn {display:none!important}
+
 </style>
 <script src="api.js"></script>
 </head>
@@ -3210,7 +3219,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
   var wide = scroll && scroll.querySelector('.hub-wide');
   var oldGrid = scroll && scroll.querySelector('.hub-grid');
   if(!head || !wide || !oldGrid) return;
-  var ORDER = ['quran','prophets','misc','alarms','qibla','tafsir','sira','siraFull','favorites','room','weekly'];
+  var ORDER = ['quran','prophets','misc','alarms','qibla','tafsir','sira','siraFull','favorites'];
   var TEXT = {
     quran:['Коран','Продолжить чтение'], prophets:['Имена пророков','25 пророков и тест'], misc:['Зикры и дуа','Азкары, дуа, слова намаза'],
     alarms:['Будильник','На молитву и не только'], tafsir:['Тафсир','114 сур'], sira:['Сира за 30 дней','Одна часть в день'],
@@ -3231,7 +3240,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
     var saved = JSON.parse(localStorage.getItem('hubLayout4') || 'null');
     if(saved && Array.isArray(saved.order)){
       var seen = {}, order = [];
-      saved.order.forEach(function(id){ if(tiles[id] && !seen[id]){ seen[id] = 1; order.push(id); } });
+      saved.order.forEach(function(id){ if(ORDER.indexOf(id) !== -1 && tiles[id] && !seen[id]){ seen[id] = 1; order.push(id); } });
       ORDER.forEach(function(id){ if(tiles[id] && !seen[id]) order.push(id); });
       state.order = order;
       Object.keys(saved.spans || {}).forEach(function(id){ var n = parseInt(saved.spans[id], 10); if(n >= 1 && n <= 4) state.spans[id] = n; });
@@ -3274,6 +3283,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
     editBtn.textContent = on ? 'Готово' : 'Изменить';
   }
   editBtn.addEventListener('click', function(){ setEditing(!editing); });
+  if(window.MutationObserver) new MutationObserver(function(){ if(editing && !screen.classList.contains('active')) setEditing(false); }).observe(screen, {attributes:true, attributeFilter:['class']});
   document.getElementById('hubResetBtn').addEventListener('click', function(){
     state.order = ORDER.filter(function(id){ return tiles[id]; }); state.spans = defaults(); save(); paint();
   });
@@ -3324,12 +3334,6 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
       if(e.target.closest('.hub-resize')) startResize(tile, e); else startDrag(tile, e);
       return;
     }
-    // Долгое нажатие включает режим перестановки.
-    var x0 = e.clientX, y0 = e.clientY;
-    function cancel(){ clearTimeout(lpTimer); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', cancel); window.removeEventListener('pointercancel', cancel); }
-    function mv(ev){ if(Math.abs(ev.clientX - x0) > 10 || Math.abs(ev.clientY - y0) > 10) cancel(); }
-    lpTimer = setTimeout(function(){ cancel(); swallow = true; setEditing(true); try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){} }, 550);
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', cancel); window.addEventListener('pointercancel', cancel);
   });
   grid.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 })();
@@ -4062,6 +4066,15 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
 
               <div class="section-label" style="margin-top:14px;">Оформление</div>
               <div class="skin-picker" id="skinPicker">
+                <button class="skin-picker-opt" data-skin-choice="pink" style="--sw-a:#FFF7FA;--sw-b:#A23F68;--sw-c:#301E26;">
+                  <span class="skin-picker-swatch"></span><span class="skin-picker-text"><span class="skin-picker-name">Розовая</span><span class="skin-picker-desc">Нежные розовые оттенки, день и ночь</span></span>
+                  <svg class="skin-picker-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="skin-picker-opt" data-skin-choice="expressive" style="--sw-a:#FBF7FF;--sw-b:#7250B2;--sw-c:#292138;">
+                  <span class="skin-picker-swatch"></span><span class="skin-picker-text"><span class="skin-picker-name">Лавандовая</span><span class="skin-picker-desc">Мягкие оттенки, день и ночь</span></span>
+                  <svg class="skin-picker-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+
                 <button class="skin-picker-opt" data-skin-choice="nafas" style="--sw-a:#06171C;--sw-b:#7FE3D6;--sw-c:#0A2228;">
                   <span class="skin-picker-swatch"></span>
                   <span class="skin-picker-text">
@@ -5429,6 +5442,8 @@ const SKINS = {
   noch:    { name: 'Ночь',     supportsDark: true },
   safar:   { name: 'Сафар',    supportsDark: true },
   matn:    { name: 'Матн',     supportsDark: true },
+  pink:    { name: 'Розовая', supportsDark: true },
+  expressive: { name: 'Лавандовая', supportsDark: true },
 };
 function currentSkin(){
   return document.documentElement.getAttribute('data-skin') || 'nafas';
@@ -19208,3 +19223,4 @@ maybeShowSideDrawerPeek();
 </script>
 </body>
 </html>
+
