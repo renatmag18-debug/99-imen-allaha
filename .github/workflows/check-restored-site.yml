@@ -1,19 +1,26 @@
-name: Check restored website
+name: Diagnose site domain
 on:
   push:
     branches: [diag/verify-restored-site]
 permissions:
   contents: read
+  pages: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check public website
+      - name: Inspect domain and Pages status
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -sS -L --max-time 30 --retry 2 -o /tmp/site.html -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\n' https://99ism.ru/
-          python3 - <<'PY'
-          from pathlib import Path
-          s=Path('/tmp/site.html').read_text(errors='replace')
-          print('RESTORED_CONTENT=', '99 имён' in s or 'Асма-уль-Хусна' in s)
-          print('DISABLED_MESSAGE=', 'Сайт отключён' in s)
-          PY
+          echo '--- DNS ---'
+          dig +short CNAME 99ism.ru
+          dig +short A 99ism.ru
+          dig +short AAAA 99ism.ru
+          echo '--- CERTIFICATE ---'
+          echo | openssl s_client -connect 99ism.ru:443 -servername 99ism.ru 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName || true
+          echo '--- PAGES CONFIG ---'
+          gh api repos/$GITHUB_REPOSITORY/pages --jq '{cname,html_url,https_enforced,status,source,build_type}' || true
+          echo '--- HTTP ---'
+          curl -k -sS -L --max-time 25 -o /tmp/site -w 'HTTP=%{http_code} URL=%{url_effective}\n' https://99ism.ru/ || true
+          python3 -c "from pathlib import Path;p=Path('/tmp/site');print('TITLE=',p.read_text(errors='replace')[:400] if p.exists() else 'none')"
