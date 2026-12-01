@@ -2636,6 +2636,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
 
 </style>
 <script src="api.js"></script>
+<link rel="stylesheet" href="app-port.css">
 </head>
 <body>
 <div id="app" class="on-home">
@@ -3195,6 +3196,8 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
         <div class="app-head"><div><h1 class="app-title">Разделы</h1></div></div>
         <button type="button" class="hub-tile hub-wide" data-hub="quran"><span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/><path d="M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/></svg></span><span class="hub-txt"><b>Коран</b><span>Читать постранично, с таджвидом</span></span></button>
         <div class="hub-grid">
+          <button type="button" class="hub-tile" data-hub="myday"><span class="hub-ico" aria-hidden="true">✓</span><span class="hub-txt"><b>Мой день</b><span>Задачи и ежедневный прогресс</span></span></button>
+          <button type="button" class="hub-tile" data-hub="qada"><span class="hub-ico" aria-hidden="true">◷</span><span class="hub-txt"><b>Пропущенные намазы</b><span>Учёт восполнения</span></span></button>
           <button type="button" class="hub-tile " data-hub="prophets"><span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span><span class="hub-txt"><b>Имена пророков</b><span>25 пророков и тест</span></span></button>
           <button type="button" class="hub-tile " data-hub="misc"><span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.0a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M15.2 6.1a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M17.3 11.0a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M15.2 15.9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M10.3 18.0a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M5.4 15.9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M3.3 11.0a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M5.4 6.1a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"/><path d="M12 18v3.5"/></svg></span><span class="hub-txt"><b>Зикры и дуа</b><span>Азкары, дуа, слова намаза</span></span></button>
           <button type="button" class="hub-tile " data-hub="alarms"><span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/><path d="M12 9v4l3 2"/><path d="M4 5l3-2M20 5l-3-2"/></svg></span><span class="hub-txt"><b>Будильник</b><span>На молитву и не только</span></span></button>
@@ -3219,7 +3222,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
   var wide = scroll && scroll.querySelector('.hub-wide');
   var oldGrid = scroll && scroll.querySelector('.hub-grid');
   if(!head || !wide || !oldGrid) return;
-  var ORDER = ['quran','prophets','misc','alarms','qibla','tafsir','sira','siraFull','favorites'];
+  var ORDER = ['quran','tafsir','myday','qada','prophets','misc','alarms','qibla','sira','siraFull','favorites'];
   var TEXT = {
     quran:['Коран','Продолжить чтение'], prophets:['Имена пророков','25 пророков и тест'], misc:['Зикры и дуа','Азкары, дуа, слова намаза'],
     alarms:['Будильник','На молитву и не только'], tafsir:['Тафсир','114 сур'], sira:['Сира за 30 дней','Одна часть в день'],
@@ -3338,6 +3341,9 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
   grid.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 })();
 </script>
+
+    <section class="screen" data-screen="myday"><div class="scroll"><div class="app-head"><button type="button" class="round-btn" data-port-back aria-label="Назад">‹</button><h1 class="app-title">Мой день</h1></div><div id="mydayRoot" class="port-root"></div></div></section>
+    <section class="screen" data-screen="qada"><div class="scroll"><div class="app-head"><button type="button" class="round-btn" data-port-back aria-label="Назад">‹</button><h1 class="app-title">Пропущенные намазы</h1></div><div id="qadaRoot" class="port-root"></div></div></section>
 
     <!-- STUDY LIST -->
     <section class="screen" data-screen="study">
@@ -6018,7 +6024,8 @@ function renderNamesExtras(){
   document.querySelectorAll('[data-hub]').forEach(t=>{
     t.addEventListener('click', ()=>{
       const k = t.dataset.hub;
-      if(k === 'quran') navigateToSection('quran');
+      if(k === 'myday' || k === 'qada') { go(k); window.port99.open(k); }
+      else if(k === 'quran') navigateToSection('quran');
       else if(k === 'tafsir') navigateToSection('tafsir');
       else if(k === 'qibla') navigateToSection('qibla');
       else if(k === 'alarms') navigateToSection('alarms');
@@ -19221,6 +19228,7 @@ function maybeShowSideDrawerPeek(){
 maybeShowSideDrawerPeek();
 
 </script>
+<script src="app-port.js" defer></script>
 </body>
 </html>
 

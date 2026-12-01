@@ -1,0 +1,18 @@
+name: Validate web port
+on:
+  push:
+    branches: ['test/web-port-validation']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/website99-server.log 2>&1 &
+          node .github/port-test.js
