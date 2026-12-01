@@ -60,3 +60,4 @@
   :root[data-m3="on"] #app .tab.tab-home { background:var(--gold); color:var(--on-accent); }
 }
 @media (prefers-reduced-motion:reduce) { .m3-switch-row i,.m3-switch-row i::after { transition:none; } }
+:root[data-m3="on"] .screen[data-screen="settings"] .settings-group-body-inner { background:var(--m3-glass-surface); border-color:var(--line); border-radius:28px; }
