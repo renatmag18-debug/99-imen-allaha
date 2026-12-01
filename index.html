@@ -44,6 +44,10 @@
 // Applied before any CSS paints, so a returning user who chose dark mode
 // never sees a flash of the (now-default) light theme first.
 try{
+  const m3 = localStorage.getItem('m3ExpressiveWeb');
+  document.documentElement.dataset.m3 = m3 === 'off' ? 'off' : 'on';
+  const glass = localStorage.getItem('m3GlassWeb');
+  document.documentElement.dataset.m3glass = ['clear','matte','solid'].includes(glass) ? glass : 'solid';
   const savedTheme = localStorage.getItem('themePref');
   const savedSkin = localStorage.getItem('skinPref');
   // Отличаем от пользователя, который просто ни разу не открывал выбор
@@ -2637,6 +2641,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
 </style>
 <script src="api.js"></script>
 <link rel="stylesheet" href="app-port.css">
+<link rel="stylesheet" href="m3-expressive.css">
 </head>
 <body>
 <div id="app" class="on-home">
@@ -4054,6 +4059,11 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
           </button>
           <div class="settings-group-body" data-settings-group-body="appearance">
             <div class="settings-group-body-inner">
+              <div class="m3-setting">
+                <label class="m3-switch-row" for="m3Toggle"><span><strong>Material 3 Expressive</strong><small>Округлые формы и цвета выбранной темы</small></span><input type="checkbox" id="m3Toggle" role="switch"><i aria-hidden="true"></i></label>
+                <fieldset class="m3-glass"><legend>Жидкое стекло</legend><label><input type="radio" name="m3Glass" value="clear"> Прозрачное</label><label><input type="radio" name="m3Glass" value="matte"> Матовое</label><label><input type="radio" name="m3Glass" value="solid"> Без прозрачности</label></fieldset>
+                <div class="m3-theme-label">Тема</div>
+              </div>
               <div class="section-label" id="themeSectionLabel">Тема</div>
               <div class="theme-picker" id="themePicker">
                 <button class="theme-picker-opt" data-theme-choice="system">
@@ -19229,6 +19239,7 @@ maybeShowSideDrawerPeek();
 
 </script>
 <script src="app-port.js" defer></script>
+<script src="m3-expressive.js" defer></script>
 </body>
 </html>
 
