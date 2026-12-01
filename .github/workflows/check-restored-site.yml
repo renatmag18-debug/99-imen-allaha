@@ -1,26 +1,22 @@
-name: Diagnose site domain
+name: Inspect site TLS
 on:
   push:
     branches: [diag/verify-restored-site]
 permissions:
-  contents: read
   pages: read
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect domain and Pages status
+      - name: Inspect domain status
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo '--- DNS ---'
-          dig +short CNAME 99ism.ru
-          dig +short A 99ism.ru
-          dig +short AAAA 99ism.ru
-          echo '--- CERTIFICATE ---'
-          echo | openssl s_client -connect 99ism.ru:443 -servername 99ism.ru 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName || true
-          echo '--- PAGES CONFIG ---'
-          gh api repos/$GITHUB_REPOSITORY/pages --jq '{cname,html_url,https_enforced,status,source,build_type}' || true
+          echo '--- CERTIFICATE STATE ---'
+          gh api repos/$GITHUB_REPOSITORY/pages --jq '{cname,https_certificate,https_enforced,https_eligible,status}' || true
+          echo '--- DNS CAA ---'
+          dig +short CAA 99ism.ru
           echo '--- HTTP ---'
-          curl -k -sS -L --max-time 25 -o /tmp/site -w 'HTTP=%{http_code} URL=%{url_effective}\n' https://99ism.ru/ || true
-          python3 -c "from pathlib import Path;p=Path('/tmp/site');print('TITLE=',p.read_text(errors='replace')[:400] if p.exists() else 'none')"
+          curl -sS -L --max-time 25 -o /tmp/site -w 'HTTP=%{http_code} URL=%{url_effective}\n' http://99ism.ru/ || true
+          python3 -c "from pathlib import Path;p=Path('/tmp/site');print('RESTORED=', 'Асма-уль-Хусна' in p.read_text(errors='replace') if p.exists() else False)"
