@@ -1092,8 +1092,236 @@ async function handleAdminDeleteAccount(body, env) {
  * per-token FCM send + dead-token cleanup, just fanned out across every
  * user in /users.json instead of a single targetUid.
  */
+// Push language is stored on the registered token, not inferred from the sender.
+const PUSH_LANGUAGES = ["ru","en","kk","tt","uz","tg","az","ar"];
+const DAILY_PUSH_TEXTS = [
+  [
+    "📿 Время учить Имена Аллаха!\nУделите несколько минут изучению одного из прекрасных имён Аллаха сегодня.",
+    "📿 Time to learn the Names of Allah!\nSpend a few minutes learning one of Allah’s beautiful names today.",
+    "📿 Алланың есімдерін үйренетін уақыт!\nБүгін Алланың көркем есімдерінің бірін үйренуге бірнеше минут бөліңіз.",
+    "📿 Аллаһның исемнәрен өйрәнү вакыты!\nБүген Аллаһның күркәм исемнәренең берсен өйрәнүгә берничә минут бүлегез.",
+    "📿 Allohning ismlarini o‘rganish vaqti!\nBugun Allohning go‘zal ismlaridan birini o‘rganishga bir necha daqiqa ajrating.",
+    "📿 Вақти омӯзиши номҳои Аллоҳ!\nИмрӯз барои омӯзиши яке аз номҳои зебои Аллоҳ чанд дақиқа ҷудо кунед.",
+    "📿 Allahın adlarını öyrənmək vaxtıdır!\nBu gün Allahın gözəl adlarından birini öyrənməyə bir neçə dəqiqə ayırın.",
+    "📿 حان وقت تعلم أسماء الله!\nخصص بضع دقائق اليوم لتعلم أحد أسماء الله الحسنى."
+  ],
+  [
+    "✨ Асма-уль-Хусна ждёт вас\nКаждое имя — это путь к познанию Аллаха. Начните прямо сейчас!",
+    "✨ Asma al-Husna awaits you\nEach name is a path to knowing Allah. Start now!",
+    "✨ Алланың көркем есімдері сізді күтеді\nӘр есім — Алланы тану жолы. Қазір бастаңыз!",
+    "✨ Әсма әл-Хөснә сезне көтә\nҺәр исем — Аллаһны тануга юл. Хәзер башлагыз!",
+    "✨ Asmoul husno sizni kutmoqda\nHar bir ism Allohni tanish yo‘lidir. Hoziroq boshlang!",
+    "✨ Асмоул ҳусно шуморо интизор аст\nҲар ном роҳе барои шинохти Аллоҳ аст. Ҳоло оғоз кунед!",
+    "✨ Əsmaül-hüsna sizi gözləyir\nHər ad Allahı tanımağa bir yoldur. İndi başlayın!",
+    "✨ أسماء الله الحسنى بانتظارك\nكل اسم طريق إلى معرفة الله. ابدأ الآن!"
+  ],
+  [
+    "🌙 Ваше ежедневное напоминание\nИзучите имя Аллаха сегодня — знание, которое останется с вами навсегда.",
+    "🌙 Your daily reminder\nLearn a name of Allah today — knowledge to carry with you always.",
+    "🌙 Күнделікті еске салу\nБүгін Алланың бір есімін үйреніңіз — бұл білім сізбен мәңгі қалады.",
+    "🌙 Көндәлек искә төшерү\nБүген Аллаһның бер исемен өйрәнегез — бу белем сезнең белән калачак.",
+    "🌙 Kundalik eslatmangiz\nBugun Allohning bir ismini o‘rganing — bu bilim siz bilan qoladi.",
+    "🌙 Ёдрасии ҳаррӯзаи шумо\nИмрӯз яке аз номҳои Аллоҳро омӯзед — ин дониш ҳамроҳи шумо мемонад.",
+    "🌙 Gündəlik xatırlatmanız\nBu gün Allahın bir adını öyrənin — bu bilik sizinlə qalacaq.",
+    "🌙 تذكيرك اليومي\nتعلم اسماً من أسماء الله اليوم، فهو علم يبقى معك."
+  ],
+  [
+    "📖 Время для изучения\nПророк ﷺ сказал: «Аллах имеет 99 имён...» — выучите ещё одно сегодня!",
+    "📖 Time to study\nThe Prophet ﷺ said: “Allah has 99 names…” Learn another one today!",
+    "📖 Үйренетін уақыт\nПайғамбар ﷺ: «Алланың 99 есімі бар...» деген. Бүгін тағы бір есім үйреніңіз!",
+    "📖 Өйрәнү вакыты\nПәйгамбәр ﷺ: «Аллаһның 99 исеме бар...» дигән. Бүген тагын берсен өйрәнегез!",
+    "📖 O‘rganish vaqti\nPayg‘ambar ﷺ: «Allohning 99 ismi bor...» deganlar. Bugun yana birini yodlang!",
+    "📖 Вақти омӯзиш\nПаёмбар ﷺ фармуданд: «Аллоҳ 99 ном дорад...» Имрӯз боз якеро аз ёд кунед!",
+    "📖 Öyrənmək vaxtıdır\nPeyğəmbər ﷺ buyurmuşdur: «Allahın 99 adı vardır...» Bu gün birini də öyrənin!",
+    "📖 وقت التعلم\nقال النبي ﷺ: «إن لله تسعة وتسعين اسماً...» فتعلم اسماً آخر اليوم!"
+  ],
+  [
+    "⭐ Учите 99 Имён Аллаха\nВаш ежедневный урок готов. Несколько минут — и новое знание навсегда!",
+    "⭐ Learn the 99 Names of Allah\nYour daily lesson is ready. A few minutes to gain lasting knowledge!",
+    "⭐ Алланың 99 есімін үйреніңіз\nКүнделікті сабағыңыз дайын. Бірнеше минутта жаңа білім алыңыз!",
+    "⭐ Аллаһның 99 исемен өйрәнегез\nКөндәлек дәресегез әзер. Берничә минутта яңа белем алыгыз!",
+    "⭐ Allohning 99 ismini o‘rganing\nKundalik darsingiz tayyor. Bir necha daqiqada yangi bilim oling!",
+    "⭐ 99 номи Аллоҳро омӯзед\nДарси ҳаррӯзаи шумо омода аст. Дар чанд дақиқа дониши нав гиред!",
+    "⭐ Allahın 99 adını öyrənin\nGündəlik dərsiniz hazırdır. Bir neçə dəqiqədə yeni bilik qazanın!",
+    "⭐ تعلم أسماء الله التسعة والتسعين\nدرسك اليومي جاهز. بضع دقائق لاكتساب علم جديد!"
+  ],
+  [
+    "🤲 Не забудьте об учёбе\nСегодня прекрасный день, чтобы узнать больше об именах Аллаха.",
+    "🤲 Remember to study\nToday is a wonderful day to learn more about the Names of Allah.",
+    "🤲 Үйренуді ұмытпаңыз\nБүгін Алланың есімдері туралы көбірек білуге тамаша күн.",
+    "🤲 Өйрәнүне онытмагыз\nБүген Аллаһның исемнәре турында күбрәк белү өчен матур көн.",
+    "🤲 O‘rganishni unutmang\nBugun Allohning ismlari haqida ko‘proq bilish uchun go‘zal kun.",
+    "🤲 Омӯзишро фаромӯш накунед\nИмрӯз барои шинохти бештар аз номҳои Аллоҳ рӯзи хубест.",
+    "🤲 Öyrənməyi unutmayın\nBu gün Allahın adları haqqında daha çox öyrənmək üçün gözəl gündür.",
+    "🤲 لا تنس التعلم\nاليوم فرصة جميلة لمعرفة المزيد عن أسماء الله."
+  ],
+  [
+    "💎 99 Имён Аллаха\nКаждый день — одно имя, одно значение, одна близость к Аллаху.",
+    "💎 99 Names of Allah\nEach day, one name and one meaning, drawing closer to Allah.",
+    "💎 Алланың 99 есімі\nКүн сайын бір есім, бір мағына — Аллаға жақындау.",
+    "💎 Аллаһның 99 исеме\nҺәр көн бер исем, бер мәгънә — Аллаһка якынаю.",
+    "💎 Allohning 99 ismi\nHar kuni bir ism, bir ma’no — Allohga yaqinlashish.",
+    "💎 99 номи Аллоҳ\nҲар рӯз як ном, як маъно — наздикӣ ба Аллоҳ.",
+    "💎 Allahın 99 adı\nHər gün bir ad, bir məna — Allaha yaxınlaşmaq.",
+    "💎 أسماء الله التسعة والتسعون\nكل يوم اسم ومعنى، وخطوة نحو القرب من الله."
+  ]
+];
+const NEWS_PUSH_TITLES = [
+  [
+    "Новое в приложении",
+    "What's new",
+    "Қолданбадағы жаңалықтар",
+    "Кушымтадагы яңалыклар",
+    "Ilovadagi yangiliklar",
+    "Навгониҳои барнома",
+    "Tətbiqdəki yeniliklər",
+    "الجديد في التطبيق"
+  ],
+  [
+    "Обновление приложения",
+    "App update",
+    "Қолданба жаңартуы",
+    "Кушымта яңартуы",
+    "Ilova yangilanishi",
+    "Навсозии барнома",
+    "Tətbiq yeniləməsi",
+    "تحديث التطبيق"
+  ],
+  [
+    "Доступно обновление",
+    "Update available",
+    "Жаңарту қолжетімді",
+    "Яңарту бар",
+    "Yangilanish mavjud",
+    "Навсозӣ дастрас аст",
+    "Yeniləmə mövcuddur",
+    "يتوفر تحديث"
+  ],
+  [
+    "Что нового",
+    "What's new",
+    "Жаңалықтар",
+    "Яңалыклар",
+    "Yangiliklar",
+    "Навгониҳо",
+    "Yeniliklər",
+    "ما الجديد"
+  ]
+];
+const SOCIAL_PUSH_TEXTS = [
+  [
+    "friend-request",
+    " хочет добавить вас в друзья",
+    [
+      "{0} хочет добавить вас в друзья",
+      "{0} wants to add you as a friend",
+      "{0} сізді дос ретінде қосқысы келеді",
+      "{0} сезне дус итеп өстәргә тели",
+      "{0} sizni do‘st sifatida qo‘shmoqchi",
+      "{0} мехоҳад шуморо ба дӯстон илова кунад",
+      "{0} sizi dost kimi əlavə etmək istəyir",
+      "يريد {0} إضافتك إلى الأصدقاء"
+    ]
+  ],
+  [
+    "friend-accept",
+    " принял(а) вашу заявку в друзья",
+    [
+      "{0} принял(а) вашу заявку в друзья",
+      "{0} accepted your friend request",
+      "{0} достық сұрауыңызды қабылдады",
+      "{0} дуслык соравыгызны кабул итте",
+      "{0} do‘stlik so‘rovingizni qabul qildi",
+      "{0} дархости дӯстии шуморо қабул кард",
+      "{0} dostluq sorğunuzu qəbul etdi",
+      "قبل {0} طلب صداقتك"
+    ]
+  ],
+  [
+    "duel-invite",
+    " приглашает вас на live-дуэль",
+    [
+      "{0} приглашает вас на live-дуэль",
+      "{0} invites you to a live duel",
+      "{0} сізді тікелей сайысқа шақырады",
+      "{0} сезне туры эфирдагы ярышка чакыра",
+      "{0} sizni jonli bellashuvga taklif qilmoqda",
+      "{0} шуморо ба сабқати зинда даъват мекунад",
+      "{0} sizi canlı yarışa dəvət edir",
+      "يدعوك {0} إلى منافسة مباشرة"
+    ]
+  ],
+  [
+    "dhikr-invite",
+    " приглашает вас читать зикр вместе",
+    [
+      "{0} приглашает вас читать зикр вместе",
+      "{0} invites you to recite dhikr together",
+      "{0} сізді бірге зікір айтуға шақырады",
+      "{0} сезне бергә зикер әйтергә чакыра",
+      "{0} sizni birga zikr aytishga taklif qilmoqda",
+      "{0} шуморо ба зикри якҷоя даъват мекунад",
+      "{0} sizi birlikdə zikr etməyə dəvət edir",
+      "يدعوك {0} إلى الذكر معاً"
+    ]
+  ],
+  [
+    "incoming-call",
+    " звонит",
+    [
+      "{0} звонит",
+      "{0} is calling",
+      "{0} қоңырау шалуда",
+      "{0} шалтырата",
+      "{0} qo‘ng‘iroq qilmoqda",
+      "{0} занг мезанад",
+      "{0} zəng edir",
+      "{0} يتصل بك"
+    ]
+  ]
+];
+const CHALLENGE_PUSH_TEXT = ["{0} вызывает вас: {1}","{0} challenges you: {1}","{0} сізді сайысқа шақырады: {1}","{0} сезне ярышка чакыра: {1}","{0} sizni bellashuvga chorlamoqda: {1}","{0} шуморо ба сабқат даъват мекунад: {1}","{0} sizi yarışa çağırır: {1}","{0} يتحداك: {1}"];
+const CALL_PUSH_TITLES = [["📹 Входящий видеозвонок","📹 Incoming video call","📹 Кіріс бейнеқоңырау","📹 Керүче видеошалтырату","📹 Kiruvchi videoqo‘ng‘iroq","📹 Занги видеоии воридотӣ","📹 Gələn videozəng","📹 مكالمة فيديو واردة"],["📞 Входящий звонок","📞 Incoming call","📞 Кіріс қоңырау","📞 Керүче шалтырату","📞 Kiruvchi qo‘ng‘iroq","📞 Занги воридотӣ","📞 Gələn zəng","📞 مكالمة واردة"]];
+function tokenLanguage(info) {
+  return info && typeof info === 'object' && PUSH_LANGUAGES.includes(info.language) ? info.language : 'ru';
+}
+function pushLanguageIndex(language) {
+  const index = PUSH_LANGUAGES.indexOf(language);
+  return index < 0 ? 0 : index;
+}
+function dailyPushText(day, language) {
+  return { title: '99', body: DAILY_PUSH_TEXTS[day][pushLanguageIndex(language)], template: 'daily-reminder-' + day };
+}
+// Never translate arbitrary content (chat, administrative announcement body, etc.) by guessing.
+function localizedNews(title, body, translations, language) {
+  const explicit = translations && typeof translations === 'object'
+    && Object.prototype.hasOwnProperty.call(translations, language) ? translations[language] : null;
+  if (explicit && typeof explicit.title === 'string' && explicit.title.trim()
+      && explicit.title.length <= 80 && typeof explicit.body === 'string' && explicit.body.length <= 180) {
+    return { title: explicit.title, body: explicit.body, localized: '1' };
+  }
+  const known = NEWS_PUSH_TITLES.find(row => row[0] === title);
+  return { title: known ? known[pushLanguageIndex(language)] : title, body: body || '' };
+}
+function localizedSocialPush(title, body, tag, language) {
+  const index = pushLanguageIndex(language);
+  if (!index || typeof body !== 'string') return { title, body: body || '' };
+  // Only match exact system-generated patterns under their original tags.
+  const row = SOCIAL_PUSH_TEXTS.find(row => row[0] === tag && body.endsWith(row[1]));
+  if (row && body.length > row[1].length) {
+    const sender = body.slice(0, -row[1].length);
+    const callTitle = tag === 'incoming-call' ? CALL_PUSH_TITLES.find(r => r[0] === title) : null;
+    return { title: callTitle ? callTitle[index] : title, body: row[2][index].replace('{0}', () => sender) };
+  }
+  if (tag === 'challenge') {
+    const match = /^(.+) вызывает вас: (\d+\/\d+)$/.exec(body);
+    if (match) return { title, body: CHALLENGE_PUSH_TEXT[index].replace(/\{[01]\}/g, p => p === '{0}' ? match[1] : match[2]) };
+  }
+  return { title, body: body || '' };
+}
+
 async function handleAdminBroadcastPush(body, env) {
-  const { username, password, title, body: msgBody, link } = body || {};
+  const { username, password, title, body: msgBody, link, translations } = body || {};
   if (!username || !password) return corsResponse(jsonResponse({ error: 'missing auth' }, 401));
   if (userKey(username) !== userKey(ADMIN_USERNAME)) return corsResponse(jsonResponse({ error: 'forbidden' }, 403));
 
@@ -1122,7 +1350,7 @@ async function handleAdminBroadcastPush(body, env) {
         body: JSON.stringify({
           message: {
             token,
-            data: { title, body: msgBody || '', tag: 'ism-whatsnew', link: link || 'https://99ism.ru/' },
+            data: { ...localizedNews(title, msgBody, translations, tokenLanguage(user.fcmTokens[token])), tag: 'ism-whatsnew', link: link || 'https://99ism.ru/' },
             android: { priority: 'high' },
             webpush: { headers: { Urgency: 'high' } }
           }
@@ -1375,7 +1603,7 @@ async function handleRemoveFriend(body, env) {
 }
 
 async function handleRegisterPushToken(body, env) {
-  const { username, password, token } = body || {};
+  const { username, password, token, language } = body || {};
 
   if (!username || !password || !token) {
     return corsResponse(jsonResponse({ error: 'missing data' }, 400));
@@ -1413,7 +1641,7 @@ async function handleRegisterPushToken(body, env) {
   await rtdbFetch(`/users/${encodeURIComponent(key)}/fcmTokens/${encodeURIComponent(token)}.json`, env, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(true)
+    body: JSON.stringify(PUSH_LANGUAGES.includes(language) ? { language } : (existing && existing[token]) || true)
   });
 
   return corsResponse(jsonResponse({ ok: true }));
@@ -1642,17 +1870,6 @@ async function sendDailyReminders(env) {
 
   // Reminder messages — rotated daily so they don't feel repetitive
   const dayIndex = nowUtc.getUTCDay(); // 0=Sun..6=Sat
-  const REMINDER_MESSAGES = [
-    { title: '99', body: '📿 Время учить Имена Аллаха!\nУделите несколько минут изучению одного из прекрасных имён Аллаха сегодня.' },
-    { title: '99', body: '✨ Асма-уль-Хусна ждёт вас\nКаждое имя — это путь к познанию Аллаха. Начните прямо сейчас!' },
-    { title: '99', body: '🌙 Ваше ежедневное напоминание\nИзучите имя Аллаха сегодня — знание, которое останется с вами навсегда.' },
-    { title: '99', body: '📖 Время для изучения\nПророк ﷺ сказал: «Аллах имеет 99 имён...» — выучите ещё одно сегодня!' },
-    { title: '99', body: '⭐ Учите 99 Имён Аллаха\nВаш ежедневный урок готов. Несколько минут — и новое знание навсегда!' },
-    { title: '99', body: '🤲 Не забудьте об учёбе\nСегодня прекрасный день, чтобы узнать больше об именах Аллаха.' },
-    { title: '99', body: '💎 99 Имён Аллаха\nКаждый день — одно имя, одно значение, одна близость к Аллаху.' }
-  ];
-  const msg = REMINDER_MESSAGES[dayIndex];
-
   // Frequency → which UTC hours to send
   const FREQ_HOURS = {
     1: [9],
@@ -1685,8 +1902,7 @@ async function sendDailyReminders(env) {
             message: {
               token,
               data: {
-                title: msg.title,
-                body: msg.body,
+                ...dailyPushText(dayIndex, tokenLanguage(user.fcmTokens[token])),
                 tag: 'daily-reminder',
                 link: 'https://99ism.ru/'
               },
@@ -1740,7 +1956,7 @@ async function handlePush(request, env) {
         body: JSON.stringify({
           message: {
             token,
-            data: { title, body: msgBody || '', tag: tag || 'ism-notify', link: link || 'https://99ism.ru/' },
+            data: { ...localizedSocialPush(title, msgBody, tag, tokenLanguage(tokensObj[token])), tag: tag || 'ism-notify', link: link || 'https://99ism.ru/' },
             // webpush.headers.Urgency only affects delivery to an actual web
             // push subscription — it's meaningless to the native Android FCM
             // SDK this app actually uses. Without android.priority explicitly
