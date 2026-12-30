@@ -104,3 +104,8 @@
 .screen[data-screen="hub"] .app-head.searching > div:first-child {display:none;}
 .screen[data-screen="hub"] .hub-tile[data-search-hidden] {display:none!important;}
 @media(prefers-reduced-motion:reduce){#dayHome .dh-times > div,#dayHome .dh-times > div::before,#app .tab svg,.hub-native-search {transition:none!important}}
+
+/* Keep the search and results anchored when the number of matching cards changes. */
+:root[data-m3="on"] .screen[data-screen="hub"] > .scroll {width:100%;}
+.hub-native-search:focus-within {border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+.hub-native-search input:focus {outline:none;}
