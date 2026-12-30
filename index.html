@@ -44,8 +44,7 @@
 // Applied before any CSS paints, so a returning user who chose dark mode
 // never sees a flash of the (now-default) light theme first.
 try{
-  const m3 = localStorage.getItem('m3ExpressiveWeb');
-  document.documentElement.dataset.m3 = m3 === 'off' ? 'off' : 'on';
+  document.documentElement.dataset.m3 = 'on';
   const glass = localStorage.getItem('m3GlassWeb');
   document.documentElement.dataset.m3glass = ['clear','matte','solid'].includes(glass) ? glass : 'solid';
   const savedTheme = localStorage.getItem('themePref');
@@ -3036,12 +3035,37 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
             var nextTime = next ? fmt(next.hours) : '--:--';
             el.next.innerHTML = '<small>СЛЕДУЮЩИЙ НАМАЗ</small><div class="nm">'+(next?NAMES[next.key]:'')+'</div><div class="tm">'+nextTime+'</div><div class="left">через '+cd+'</div>';
             // времена дня
-            var nextKey = next && (next.at-dayStart < 86400000) ? next.key : '';
-            var row = ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(function(k){
-              var cls = k===nextKey ? 'now' : (today[k] < nowH ? 'past' : '');
-              return '<div class="'+cls+'">'+NAMES[k]+'<b>'+fmt(today[k])+'</b></div>';
+            var keys = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+            var events = [];
+            for (var delta=-1; delta<=1; delta++) {
+              var date = new Date(now.getFullYear(), now.getMonth(), now.getDate()+delta);
+              var schedule = delta===0 ? today : calc(date,S);
+              keys.forEach(function(k){
+                var hour=schedule[k];
+                if (!Number.isFinite(hour)) return;
+                events.push({key:k,at:new Date(date.getFullYear(),date.getMonth(),date.getDate(),0,Math.round(hour*60)).getTime()});
+              });
+            }
+            events.sort(function(a,b){return a.at-b.at;});
+            var activeIndex=-1, atNow=now.getTime();
+            for(var j=0;j<events.length;j++){if(events[j].at<=atNow)activeIndex=j;else break;}
+            var active=events[activeIndex], following=events[activeIndex+1];
+            var remaining=active&&following&&following.at>active.at
+              ? Math.max(0,Math.min(1,(following.at-atNow)/(following.at-active.at))) : 0;
+            var activeKey=active&&following ? active.key : '';
+            var row=keys.map(function(k){
+              return '<div data-prayer="'+k+'" class="'+(k===activeKey?'now':(today[k]<nowH?'past':''))+'"><span>'+NAMES[k]+'</span><b>'+fmt(today[k])+'</b></div>';
             }).join('');
-            if(row !== lastTimes){ el.times.innerHTML = row; lastTimes = row; }
+            if(row!==lastTimes){
+              if(!el.times.children.length)el.times.innerHTML=row;
+              else keys.forEach(function(k,i){
+                var tile=el.times.children[i];
+                tile.className=k===activeKey?'now':(today[k]<nowH?'past':'');
+                tile.querySelector('b').textContent=fmt(today[k]);
+              });
+              lastTimes=row;
+            }
+            el.times.style.setProperty('--prayer-remaining',(remaining*100)+'%');
           }
           var pb = document.getElementById('dhProfileBtn');
           if(pb) pb.addEventListener('click', function(){
@@ -4060,9 +4084,9 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
           <div class="settings-group-body" data-settings-group-body="appearance">
             <div class="settings-group-body-inner">
               <div class="m3-setting">
-                <label class="m3-switch-row" for="m3Toggle"><span><strong>Material 3 Expressive</strong><small>Округлые формы и цвета выбранной темы</small></span><input type="checkbox" id="m3Toggle" role="switch"><i aria-hidden="true"></i></label>
+
                 <fieldset class="m3-glass"><legend>Жидкое стекло</legend><label><input type="radio" name="m3Glass" value="clear"> Прозрачное</label><label><input type="radio" name="m3Glass" value="matte"> Матовое</label><label><input type="radio" name="m3Glass" value="solid"> Без прозрачности</label></fieldset>
-                <div class="m3-theme-label">Тема</div>
+
               </div>
               <div class="section-label" id="themeSectionLabel">Тема</div>
               <div class="theme-picker" id="themePicker">
