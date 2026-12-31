@@ -2676,7 +2676,7 @@ video::-webkit-media-controls-start-playback-button{ display:none !important; }
         </div>
         <a href="https://github.com/renatmag18-debug/99-imen-allaha/releases/latest/download/99ism.apk" class="android-app-banner" id="androidAppBanner" download>
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12M12 15l-4-4M12 15l4-4M5 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Скачать настоящее приложение для Android (APK)</span>
+          <span>Скачать KulliFadl для Android (APK)</span>
         </a>
 
         <div class="update-banner" id="updateBanner">
@@ -18251,7 +18251,7 @@ window.onApkDownloadFailed = function(){
 
 function installAPKUpdate(){
   try {
-    const apkUrl = 'https://99ism.ru/99ism.apk';
+    const apkUrl = 'https://github.com/renatmag18-debug/99-imen-allaha/releases/latest/download/99ism.apk';
 
     // Метод 1: Встроенный Android интент для установки APK
     if(window.AndroidApp && window.AndroidApp.installAPK){
@@ -18287,7 +18287,7 @@ function installAPKUpdate(){
 
   } catch(e) {
     console.error('Ошибка при установке обновления:', e);
-    alert('Не удалось скачать обновление.\n\nПожалуйста удалите старую версию приложения и попробуйте снова, или скачайте APK вручную с https://99ism.ru/99ism.apk');
+    alert('Не удалось скачать обновление.\n\nПопробуйте ещё раз или скачайте APK вручную с https://github.com/renatmag18-debug/99-imen-allaha/releases/latest/download/99ism.apk');
   }
 }
 
