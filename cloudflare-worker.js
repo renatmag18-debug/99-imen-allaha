@@ -98,6 +98,8 @@
  *                reminderHourUTC matches the current UTC hour.
  */
 
+import { quranStreakEndpoint } from './quran-streak-ranking.mjs';
+
 const RTDB_BASE = 'https://ism-friends-default-rtdb.firebaseio.com';
 
 // RTDB write/protected-read rules require `auth != null`. RTDB's REST API only
@@ -194,6 +196,14 @@ async function handleAPI(request, env, url) {
 
   if (request.method !== 'GET') {
     try { body = await request.json(); } catch (e) { return corsResponse(jsonResponse({ error: 'bad json' }, 400)); }
+  }
+
+  // Isolated ranking data for the signed test app and the eventual release.
+  if (request.method === 'POST' && (path === 'quran-streak' || path === 'quran-streak-test')) {
+    const { status, ...payload } = await quranStreakEndpoint(body, env, {
+      db: rtdbFetch, userKey, b64EncodeUtf8, test: path.endsWith('-test')
+    });
+    return corsResponse(jsonResponse(payload, status));
   }
 
   // POST /api/register
@@ -1838,3 +1848,4 @@ function b64urlBuf(buf) {
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+
