@@ -98,7 +98,7 @@
  *                reminderHourUTC matches the current UTC hour.
  */
 
-import { quranStreakEndpoint } from './quran-streak-ranking.mjs';
+import { quranStreakEndpoint, renameQuranRanking, deleteQuranRanking } from './quran-streak-ranking.mjs';
 
 const RTDB_BASE = 'https://ism-friends-default-rtdb.firebaseio.com';
 
@@ -943,6 +943,7 @@ async function handleChangeUsername(body, env) {
     await rtdbFetch(`/users/${encodeURIComponent(oldKey)}/username.json`, env, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(trimmedNew)
     });
+    await renameQuranRanking(oldKey,newKey,trimmedNew,env,rtdbFetch).catch(() => {});
     return corsResponse(jsonResponse({ ok: true, username: trimmedNew }));
   }
 
@@ -973,6 +974,7 @@ async function handleChangeUsername(body, env) {
   }
   await Promise.all(followUps);
 
+  await renameQuranRanking(oldKey,newKey,trimmedNew,env,rtdbFetch).catch(() => {});
   await rtdbFetch(`/users/${encodeURIComponent(oldKey)}.json`, env, { method: 'DELETE' });
 
   return corsResponse(jsonResponse({ ok: true, username: trimmedNew }));
@@ -994,7 +996,7 @@ async function handleChangeUsername(body, env) {
 // point back at it (those live on the other party's own record, so they
 // don't disappear on their own).
 async function deleteAccountRecord(key, user, env) {
-  const cleanup = [];
+  const cleanup = [deleteQuranRanking(key,env,rtdbFetch).catch(() => {})];
   if (user.email) {
     cleanup.push(rtdbFetch(`/emailIndex/${emailKey(user.email)}.json`, env, { method: 'DELETE' }));
   }
