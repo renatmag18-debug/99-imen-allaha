@@ -46,3 +46,28 @@ assert.equal((await call('list',{guestToken:guest2})).total,1);
 assert.equal((await call('purge',{guestToken:guest2})).total,0);
 assert.equal((await call('list',{guestToken:'x'})).status,401);
 console.log('All automatic ranking tests passed (guest labels, account name, duplication, privacy, rename, delete, isolation).');
+
+// A release-143 participant starts from zero, even when the same account and
+// installation had a record in the preview production or test ranking.
+const oldProduction={...deps,test:false};
+const freshRelease={...deps,test:false,release:true};
+const legacyGuest='c'.repeat(64);
+const legacyAccount={username:'other',password:'pw',guestToken:legacyGuest};
+const oldSnapshot={lastVisit:d,days:12,best:12,freezes:2,marks:{[d]:'Visit'}};
+await quranStreakEndpoint({action:'auto',...legacyAccount,snapshot:oldSnapshot},{},oldProduction);
+await quranStreakEndpoint({action:'auto',...legacyAccount,snapshot:oldSnapshot},{},deps);
+let fresh=await quranStreakEndpoint({action:'list',...legacyAccount},{},freshRelease);
+assert.equal(fresh.status,200);assert.equal(fresh.total,0);
+assert.equal(fresh.snapshot,null);assert.equal(fresh.joined,false);
+fresh=await quranStreakEndpoint({action:'auto',...legacyAccount,snapshot},{},freshRelease);
+assert.equal(fresh.status,200);assert.equal(fresh.snapshot.days,1);assert.equal(fresh.snapshot.best,1);
+fresh=await quranStreakEndpoint({action:'list',...legacyAccount},{},freshRelease);
+assert.equal(fresh.total,1);assert.equal(fresh.own.nickname,'Other');assert.equal(fresh.own.days,1);
+assert.equal((await quranStreakEndpoint({action:'list',...legacyAccount},{},oldProduction)).snapshot.days,12);
+roots.users['new other']={username:'New Other',password:'pw'};
+await renameQuranRanking('other','new other','New Other',{},db);
+fresh=await quranStreakEndpoint({action:'list',username:'new other',password:'pw'},{},freshRelease);
+assert.equal(fresh.own.nickname,'New Other');assert.equal(fresh.snapshot.days,1);
+await deleteQuranRanking('new other',{},db);
+assert.equal((await quranStreakEndpoint({action:'list',guestToken:legacyGuest},{},freshRelease)).total,0);
+console.log('Public release ranking isolation, day-one start and account lifecycle passed.');

@@ -198,10 +198,10 @@ async function handleAPI(request, env, url) {
     try { body = await request.json(); } catch (e) { return corsResponse(jsonResponse({ error: 'bad json' }, 400)); }
   }
 
-  // Isolated ranking data for the signed test app and the eventual release.
-  if (request.method === 'POST' && (path === 'quran-streak' || path === 'quran-streak-test')) {
+  // Isolate the public launch from earlier preview and test records.
+  if (request.method === 'POST' && ['quran-streak','quran-streak-test','quran-streak-release-143'].includes(path)) {
     const { status, ...payload } = await quranStreakEndpoint(body, env, {
-      db: rtdbFetch, userKey, b64EncodeUtf8, test: path.endsWith('-test')
+      db: rtdbFetch, userKey, b64EncodeUtf8, test: path.endsWith('-test'), release: path === 'quran-streak-release-143'
     });
     return corsResponse(jsonResponse(payload, status));
   }

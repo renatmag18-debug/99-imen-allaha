@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'cloudflare-worker.js'
+      - 'quran-streak-ranking.mjs'
+      - 'quran-streak-ranking.test.mjs'
       - 'wrangler.toml'
       - '.github/workflows/deploy-worker.yml'
   workflow_dispatch:
@@ -15,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Test Quran ranking isolation
+        run: node quran-streak-ranking.test.mjs
 
       - name: Deploy
         uses: cloudflare/wrangler-action@v3

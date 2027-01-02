@@ -89,7 +89,10 @@ function combine(previous, incoming, now) {
   const preferred=previous.days>=incoming.days?previous:incoming;
   return {...preferred,best:Math.max(previous.best,incoming.best),marks:copyMarks({...previous.marks,...incoming.marks},a)};
 }
-function rootName(test){return test?'quran_streak_test_v1':'quran_streak_v1';}
+// The public launch starts a fresh ranking, separate from all earlier test and preview records.
+const RELEASE_ROOT='quran_streak_release_v143';
+const RANKING_ROOTS=['quran_streak_v1','quran_streak_test_v1',RELEASE_ROOT];
+function rootName(test,release=false){return release?RELEASE_ROOT:test?'quran_streak_test_v1':'quran_streak_v1';}
 async function mutate(db,env,path,make){
   for(let attempt=0;attempt<5;attempt++){
     const res=await db(path,env,{headers:{'X-Firebase-ETag':'true'}});
@@ -106,7 +109,7 @@ async function mutate(db,env,path,make){
   }
   throw new Error('conflict');
 }
-export async function quranStreakEndpoint(body,env,{db,userKey,b64EncodeUtf8,test=false}) {
+export async function quranStreakEndpoint(body,env,{db,userKey,b64EncodeUtf8,test=false,release=false}) {
   const fail=(error,status)=>({error,status});
   if (!body || !['list','join','sync','auto','leave','hide','purge'].includes(body.action)) return fail('bad request',400);
   const now=Date.now();
@@ -114,7 +117,7 @@ export async function quranStreakEndpoint(body,env,{db,userKey,b64EncodeUtf8,tes
     const who=await identity(body,env,db,userKey,b64EncodeUtf8);
     if(!who) return fail('invalid auth',401);
     const {id,alias,guestId,account}=who;
-    const root=rootName(test);
+    const root=rootName(test,release);
     const ownPath='/'+root+'/'+id+'.json';
     const write=['auto','join','sync','leave','hide','purge'].includes(body.action);
     let own=null;
@@ -166,8 +169,8 @@ export async function quranStreakEndpoint(body,env,{db,userKey,b64EncodeUtf8,tes
 /** Update the display name and preserve the ranking if the account key is renamed. */
 export async function renameQuranRanking(oldKey,newKey,newAlias,env,db){
   const oldId=await quranAccountRankId(oldKey),newId=await quranAccountRankId(newKey);
-  for(const test of [false,true]){
-    const root=rootName(test), oldPath='/'+root+'/'+oldId+'.json',newPath='/'+root+'/'+newId+'.json';
+  for(const root of RANKING_ROOTS){
+    const oldPath='/'+root+'/'+oldId+'.json',newPath='/'+root+'/'+newId+'.json';
     const res=await db(oldPath,env);
     if(!res.ok)continue;
     const old=await res.json();if(!old)continue;
@@ -182,5 +185,5 @@ export async function renameQuranRanking(oldKey,newKey,newAlias,env,db){
 }
 export async function deleteQuranRanking(key,env,db){
   const id=await quranAccountRankId(key);
-  for(const test of [false,true]) await mutate(db,env,'/'+rootName(test)+'/'+id+'.json',()=>null);
+  for(const root of RANKING_ROOTS) await mutate(db,env,'/'+root+'/'+id+'.json',()=>null);
 }
